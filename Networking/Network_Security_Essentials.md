@@ -126,5 +126,80 @@ To get a complete picture, you need to correlate both. Think of it this way: Hos
 - **Web Proxies**: These logs are a goldmine for organizations that route their web traffic through proxies. They record every website user's visit, providing visibility into web-based threats, policy violations, or data exfiltration attempts.
 - **VPN**: These devices manage remote access for employees. Their logs track who is connecting to the corporate network, from where, and at what time, which is essential for monitoring the security of remote connections.
 
+A web proxy is an intermediary server that sits between a user's device or browser and the websites they visit. Instead of connecting directly to a website, your request goes to the proxy first, which forwards it under its own IP address and sends the response back to you.
+
 Effective security monitoring relies on examining both host and network logs. This combined approach empowers analysts to assemble a thorough and accurate timeline of any security incident.
+
+## Network Perimeter
+
+The network perimeter is the boundary that separates an organization's internal network (trusted zone, like employees, servers, business applications) from the external Internet (untrusted zone). It’s the point where data enters or leaves the network. All traffic coming from the Internet must pass through this point to enter your network, and all internal traffic must pass through it to exit the Internet. The network perimeter is your first and most critical line of defense.
+- The internal network is where business-critical systems live.
+- The external Internet is full of potential threats.
+- The perimeter is the controlled entry point through which all traffic passes.
+
+---
+
+### The Perimeter
+
+The perimeter is defined by hardware devices at the edge of the network. However, it also includes virtual gateways, cloud connections, and remote access points in modern environments.
+
+Common components of a network perimeter include:
+- Firewalls: Gatekeepers that filter traffic between internal and external networks.
+- Routers/Gateways: Devices that route traffic and enforce access rules.
+- Demilitarized Zone (DMZ): A buffer network segment where public-facing servers (web, mail, VPN) are placed.
+- Remote Access Gateways / VPNs: Secure entry points for employees working outside the office.
+
+A DMZ is a security zone that protects an organization's private network by keeping public-facing servers separate from it.
+
+---
+
+### Importance of Network Perimeter
+
+The network perimeter acts as a gatekeeper, controlling what goes in and out of the network. It is not a single device but rather a collection of security controls and network components working together to protect internal assets from external threats. These components serve distinct roles in managing, filtering, and securing data flow between internal and external networks.
+
+Attackers always start probing from the outside. The perimeter is usually the first line of defense and often the first place SOC analysts will see signs of malicious activity.
+
+If the perimeter is weak or misconfigured, attackers can:
+- Exploit exposed services (e.g., RDP, MySQL, SMB) to gain access.
+- Perform scanning and reconnaissance to map the network.
+- Launch brute-force attacks against login services.
+- Use data exfiltration channels to send stolen data out.
+
+Data exfiltration channels are the different methods or ways an attacker uses to steal data from a computer or network and send it outside the organization.
+
+---
+
+### Network Perimeter in a Small Enterprise
+
+Imagine a small business network
+- A firewall sits between the Internet and the internal LAN.
+- A web server is placed in a DMZ so customers can access the website.
+- Internal servers (AD, file, and database) live behind the firewall and are accessible only to employees.
+- Employees outside the office connect through a VPN gateway.
+
+This setup ensures that only controlled traffic reaches the internal network, while public services remain isolated in a safer zone (DMZ).
+
+Commonly includes:
+- Routers: Direct network traffic.
+- Firewalls: Inspect and filter traffic.
+- DMZ (Demilitarized Zone): Hosts public-facing services.
+- VPN Gateways: Secure remote access.
+
+---
+
+### Role of a Security Analyst
+
+As a security analyst, monitoring the perimeter means:
+- Reviewing firewall logs for blocked/allowed connections.
+- Identifying scanning attempts or brute-force login attempts.
+- Flagging unusual outbound traffic that may indicate malware beaconing or exfiltration.
+- Understanding what should (and should not) be exposed at the perimeter.
+
+Outbound traffic is the data or information that travels from your computer or network to another network, such as the internet.
+
+Malware beaconing is when malware secretly sends regular signals or messages from an infected computer to an attacker's server to check for instructions or report that the infected device is still active.
+
+## Network Perimeters: Monitoring and Protecting 
+
+
 
