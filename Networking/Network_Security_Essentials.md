@@ -315,6 +315,119 @@ You can use the `grep` command to count the `FAILED_AUTH` logs: `grep -ic "FAILE
 
 <img width="735" height="160" alt="image" src="https://github.com/user-attachments/assets/b3cde77c-fbf5-4918-bd7c-654ea1b9c421" />
 
+## Perimeter Logs: Investigating the Breach
+
+### Incident Scenario
+
+Initech Corp, a mid-sized financial services company, has recently deployed a new firewall and intrusion detection system (IDS) to monitor its network perimeter. Over the past month, security analysts have noticed abnormal traffic patterns, but the SOC team has been overwhelmed and missed deeper analysis.
+
+As a new security analyst, you have been tasked with reviewing one month of perimeter logs to determine what techniques the adversary used, and whether they succeeded in breaching the perimeter.
+
+You have been given three sets of logs from the time of the incident. The logs can be found in the `Perimeter_logs/challenge` directory on the Desktop.
+- Firewall Logs: `firewall.log`
+- IDS Alerts: `ids_alerts.log`
+- VPN Logs: `vpn_auth.log`
+
+<img width="760" height="334" alt="image" src="https://github.com/user-attachments/assets/16925666-c463-4cdf-9bd9-c7bab2e33097" />
+
+**Network Assets**
+
+The Network of Initech Corp contains the following assets. We can use that as a reference.
+
+| **IP**       | **Hostname**      | **Role**                        | **OS**           | **Team**   | **Criticality** |
+|--------------|-------------------|---------------------------------|------------------|------------|-----------------|
+| 10.0.0.20    | FINANCE-SRV1      | File/Finance Server (SMB)       | Windows Server   | Finance IT | High            |
+| 10.0.0.50    | VPN-GW            | VPN Gateway                     | Linux            | NetOps     | Critical        |
+| 10.0.0.51    | APP-WEB-01        | Internal Web/App                | Linux            | Apps Team  | High            |
+| 10.0.0.60    | WORKSTATION-60    | Employee Workstation            | Windows 10       | Sales      | Medium          |
+| 10.8.0.23    | VPN-CLIENT-ATTK   | VPN Assigned Client (Ephemeral) | N/A              | N/A        | Critical        |
+| 10.0.1.10    | DMZ-WEB           | DMZ Web Server                  | Linux            | NetOps     | Medium          |
+
+---
+
+### Investigating the Logs
+
+There are two ways to investigate the logs: manually using command-line tools or using Splunk. Instructions on how to access the Splunk instance are mentioned at the end.
+
+#### Method 1: Manual Log Analysis
+
+Commandline: `head firewall.log`
+
+<img width="541" height="231" alt="image" src="https://github.com/user-attachments/assets/1f480a48-e634-44e7-b995-fd5d2fd421cd" />
+
+Commandline: `head ids_alerts.log`
+
+<img width="954" height="387" alt="image" src="https://github.com/user-attachments/assets/07bfce7a-0be6-4529-90df-c68e71b4a8c3" />
+
+Commandline: `head vpn_auth.log`
+
+<img width="577" height="193" alt="image" src="https://github.com/user-attachments/assets/f091fef9-5019-424f-9e9a-ff4996cc76df" />
+
+**Reconnaissance attempt**
+
+Let's begin our analysis by analyzing the blocked requests in the firewall logs, as shown below:
+
+Commandline: `cat firewall.log | grep "BLOCK" | head`
+
+<img width="701" height="200" alt="image" src="https://github.com/user-attachments/assets/fafbfdaa-046b-41f7-8a19-eca7e55736b7" />
+
+Examining the blocked requests indicates that an external IP has been found probing against internal IPs using various ports (22,23,21,445,3389).
+
+Let's group the blocked requests by source IP, then sort the counts from highest to lowest.
+
+Commandline: `cat firewall.log | grep "BLOCK" | cut -d' ' -f5 | cut -d: -f1 | sort | uniq -c | sort -nr`
+
+<img width="957" height="101" alt="image" src="https://github.com/user-attachments/assets/dfee3cbe-98fe-4778-8b9f-9fae847d7a1b" />
+
+We have identified a suspicious IP, which we can use to pivot, examine other log files, and understand the correlation.
+
+Let's use the following query to find if our firewall has allowed any requests to the suspicious IP, as shown below:
+
+Commandline: `cat firewall.log | grep "203.0.113.45" | grep "ALLOW"`
+
+<img width="803" height="323" alt="image" src="https://github.com/user-attachments/assets/a2139fef-fadb-4c54-a7ad-3f0304e5b1d7" />
+
+There is for IP Address `203.0.113.10` too.
+
+<img width="821" height="334" alt="image" src="https://github.com/user-attachments/assets/f104903e-e6ff-4a1b-ac20-03e1952627d0" />
+
+It seems that the attacker was able to gain access to the internal network through exploitation. Let's examine the VPN logs and see if we can find further footprints of the attack.
+
+**VPN Brute-force / Credential Access**
+
+In the VPN Logs, let's first examine the number of failed attempts, using the following command, as shown below:
+
+Commandline: `cat vpn_auth.log | grep FAIL | cut -d' ' -f3 | sort -nr | uniq -c`
+
+<img width="906" height="107" alt="image" src="https://github.com/user-attachments/assets/079b029f-3476-4c69-98e6-44489cc32cd4" />
+
+We can clearly see that the suspicious IP `203.0.113.45` is the main suspect and has multiple failed VPN login attempts.
+
+Let's now use the following command to narrow down on the suspicious IP, as shown below:
+
+Commandline: `cat vpn_auth.log | grep "203.0.113.45"`
+
+<img width="698" height="336" alt="image" src="https://github.com/user-attachments/assets/d704358b-b6c4-47bc-8510-231e245e4cce" />
+
+<img width="579" height="292" alt="image" src="https://github.com/user-attachments/assets/5f74d8e3-55e8-4dbf-b9a1-9f6f79b7305f" />
+
+Above result shows, that, the multiple login attempt was made against a certain user svc_REDACTED, followed by a success login, resulting in the attacker being assigned a local IP address.
+
+We will pick the first assigned IP `10.8.0.193` and extend our analysis to look for traces in the log files.
+
+**Lateral Movement**
+
+By now, it is confirmed that, that attacker has successfully gained the initial access and got hold on to an internal IP address. 
+
+Let's filter through the firewall logs and see if we can find the footprints of any lateral movement from the compromised host IP `10.8.0.193`.
+
+Commandline: `cat firewall.log | grep "10.8.0.193" | grep "ALLOW" | head`
+
+
+
+
+
+
 
 
 
