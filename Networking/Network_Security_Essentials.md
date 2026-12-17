@@ -201,5 +201,125 @@ Malware beaconing is when malware secretly sends regular signals or messages fro
 
 ## Network Perimeters: Monitoring and Protecting 
 
+In the previous task, we discussed the network perimeter, its importance, and how it functions as the boundary between trusted internal systems and the external Internet. Attackers constantly probe this boundary, looking for weak spots. 
+
+Let's explore various scenarios and how to monitor different network perimeters to identify threats and protect against them.
+
+---
+
+### Monitoring the perimeter 
+
+Monitoring the perimeter means using firewalls, intrusion detection/prevention systems (IDS/IPS), and access control to examine and limit exposure and enforce security rules. This  allows the security analysts to:
+- Spot early-stage attacks like port scans or brute-force attempts.
+- Detect misconfigurations that leave sensitive services exposed.
+- Identify outbound traffic anomalies that may indicate malware or data exfiltration.
+
+Outbound traffic is data leaving a device, server, or network toward an external destination (like a public IP address, API, or user).
+
+On the lab machine, open Desktop → Perimeter_logs → task6 to find the logs used below.
+
+<img width="786" height="336" alt="image" src="https://github.com/user-attachments/assets/5251f667-3f71-4dda-bfcb-b2c98f62c6ea" />
+
+---
+
+### Monitoring the Perimeter in Action
+
+#### Scenario 1: Probing for Ports (Port Scanning)
+
+An attacker is testing your network to see which ports are open or closed, while the firewall is doing its job and blocking them.
+
+**Firewall Logs**
+
+<img width="647" height="392" alt="image" src="https://github.com/user-attachments/assets/f76f6e30-fbef-4a97-a79b-9efbbf5fe3bb" />
+
+**Log Breakdown**
+- The same external IP (`203.0.113.10`) is trying to connect to multiple ports on the same internal machine quickly.
+- Analyst's Verdict: This is a classic port scan. The attacker is looking for an open service to target.
+
+#### Scenario 2: Attacking the Web Server (SQL Injection)
+
+The company website is being attacked. An intrusion detection system (IDS) provides more details than a firewall, identifying the type of attack.
+
+**WAF (Web Application Firewall) Logs**
+
+<img width="780" height="389" alt="image" src="https://github.com/user-attachments/assets/7c2c46a6-ac0a-4fe0-aee0-92379b54b5ac" />
+
+**Log Breakdown**
+- This log shows a mix of `ALLOW` and `BLOCK` actions. Filter for `action=BLOCK` to review requests the WAF blocked. Check the triggering rule and surrounding logs to see whether the request was malicious.
+- The `attack_type="SQL Injection"` alert shows the attacker trying to dump database information.
+- The `attack_type="XSS"` alert is an attempt to inject malicious scripts.
+- The `attack_type="Directory Traversal"` alert shows an attempt to read sensitive server files.
+- Analyst's Verdict: The WAF successfully identifies and blocks multiple web attack types from suspicious IP. This is a high-confidence alert that an attacker is actively targeting the website.
+
+##### Scenario 3: Guessing the Password (VPN Brute-Force)
+
+An attacker is trying to guess a user's password to gain remote access to the network. This creates a lot of noise in the authentication logs.
+
+**VPN Gateway Log**
+
+<img width="734" height="389" alt="image" src="https://github.com/user-attachments/assets/474a4584-af9d-4830-aa18-2ce6e0f898fa" />
+
+**Log Breakdown**
+- The log is flooded with `FAILED_AUTH` and `SUCCESS_AUTH` events.
+- A few successful logins from various IPs are normal.
+- The problem is the massive volume of failures.
+- To find the attack, an analyst would filter or group the logs by source IP.
+- Doing so would immediately reveal that a suspicious user is responsible for hundreds of failed login attempts in a very short period.
+- Analyst's Verdict: One source generated repeated failed VPN sign-ins across several usernames, which is consistent with a password-guessing attempt. Check the account, source and surrounding activity before treating successful sign-ins as routine or related to the attempt.
+
+#### Key Takeaways
+- An analyst's job is to separate normal traffic from suspicious activity.
+- Look for suspicious patterns.
+- Repeated activity from one source across many destinations can indicate scanning. Compare the pattern with expected monitoring or administration.
+- Repeated failed sign-ins from one source to one service can indicate password guessing. Check the authentication results and the accounts targeted.
+- Regular intervals can indicate automated activity, including malware beaconing. Check the destination and endpoint activity against normal scheduled traffic.
+- Context is key. An IDS alert telling you why something was flagged is more valuable than a simple firewall block.
+- Monitoring the network perimeter is the first step in detecting attacks.
+
+---
+
+### Answer the questions below
+
+1. Examine the firewall logs. Which IP address is performing the port scan?
+
+```
+203.0.113.10
+```
+
+<img width="522" height="107" alt="image" src="https://github.com/user-attachments/assets/b77994ab-73ca-4ccd-a411-329c1dffe019" />
+
+
+2. In the WAF Logs, which single source IP is responsible for all the blocked web attacks?
+
+```
+198.51.100.12
+```
+
+<img width="748" height="92" alt="image" src="https://github.com/user-attachments/assets/ea476d8c-84b0-4586-ac6f-07d5e24fa8bf" />
+
+3. In the VPN logs, how many brute-force attempts failed?
+
+```
+90
+```
+
+You can use the `grep` command to count the `FAILED_AUTH` logs: `grep -ic "FAILED" vpn_logs.txt`
+
+<img width="607" height="293" alt="image" src="https://github.com/user-attachments/assets/b8f7b9c8-23a2-478d-a24b-68d3747a2455" />
+
+4. Which suspicious IP address was found attempting the brute-force attack against the VPN gateway?
+
+```
+45.137.22.13
+```
+
+<img width="735" height="160" alt="image" src="https://github.com/user-attachments/assets/b3cde77c-fbf5-4918-bd7c-654ea1b9c421" />
+
+
+
+
+
+
+
 
 
