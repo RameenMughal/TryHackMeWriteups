@@ -423,6 +423,71 @@ Let's filter through the firewall logs and see if we can find the footprints of 
 
 Commandline: `cat firewall.log | grep "10.8.0.193" | grep "ALLOW" | head`
 
+I tried the first two IPs `10.8.0.193` and `10.8.0.104` got no output meaning that these IPs are not used in the lateral movement.
+
+The valid IP is `10.8.0.23` after multiple Failed attempts
+
+Commandline: `cat firewall.log | grep "10.8.0.23" | grep "ALLOW" | head`
+
+<img width="854" height="236" alt="image" src="https://github.com/user-attachments/assets/dcc3169b-0859-4a47-ba31-38245db5070a" />
+
+It is observed that, the compromised IP is probing internal machines `10.0.0.20`, `10.0.0.51`, `10.0.0.60` on various ports on three main ports SMB/RDP/SSH (445/3389/22). 
+
+Let's now pivot to `ids_alerts` logs, and filter through the compromised IP and see if we can find any intrusion rules triggered, as shown below:
+
+Commandline: `cat ids_alerts.log | grep "10.8.0.23" | head`
+
+<img width="950" height="304" alt="image" src="https://github.com/user-attachments/assets/a7b9eae9-b0b7-4e6f-9fa3-c674b00bae01" />
+
+It seems, the compromised host is trying to exploit various vulnerabilities against the services mentioned above on those hosts.
+
+One of the IDS alerts indicates SMB exploit named "MS-SMB Lateral Movement", which look interesting.
+
+Let's narrow down our search by using the following search query:
+
+Commandline: `cat ids_alerts.log | grep -n "10.8.0.23" | grep 'SMB' | cut -d' ' -f6,7,8,9,10,19,21 | head`
+
+<img width="959" height="214" alt="image" src="https://github.com/user-attachments/assets/fcfe13c3-bda4-4cfa-9122-d9a9903e3246" />
+
+The IDS alerts flag possible SMB lateral movement. Check the destination host logs like for IP `10.0.0.51` for a matching successful logon before drawing a conclusion.
+
+**C2 Beaconing**
+
+Next, look for signs of command-and-control activity. If we look at the IDS alerts, we can find a specific alert related to C2 Beaconing, indicating possible C2 communication. Let's use the following search query to see the results:
+
+Commandline: `cat ids_alerts.log | grep C2 | head`
+
+<img width="959" height="302" alt="image" src="https://github.com/user-attachments/assets/9733a50b-a6e3-4242-9280-261a82976d2c" />
+
+It clearly confims our suspicion against one of the internal compromised host.
+
+Let's slice and dice through the results, to filter against the compromised IP `10.0.0.60` responsible for C2 beaconing, as shown below:
+
+It means we are checking which IP is compromised which is connected to the C2 channel so the attacker can get information from the compromised Internal IP, so this IP will send information to the attacker IP
+
+Commandline: `cat ids_alerts.log | grep -n "10.0.0.60" | cut -d' ' -f6,7,8,9,10,19,22,23 | head -n 15`
+
+<img width="956" height="287" alt="image" src="https://github.com/user-attachments/assets/2dce9fdf-7ef8-4e14-88b0-d6e7ab0d8e7b" />
+
+The alerts show more activity involving this host. The sample below counts adjacent runs of identical records, so the same alert can appear on several rows. For one total per identical alert line, insert sort before `uniq -c`.
+
+Commandline: `cat ids_alerts.log | grep -n "10.0.0.60" | cut -d' ' -f6,7,8,9,10,19,22,23 | uniq -c | sort -nr | head`
+
+<img width="956" height="216" alt="image" src="https://github.com/user-attachments/assets/e7ab67f7-55f2-460e-aeb2-b19232c7cc85" />
+
+The logs show beaconing consistent with command and control from the identified internal host to the external address. Check for the same pattern on other hosts like `10.0.0.20` and others before drawing conclusions about the wider network.
+
+Commandline: `cat ids_alerts.log | grep -n "10.0.0.20" | cut -d' ' -f6,7,8,9,10,19,22,23 | uniq -c | sort -nr | head`
+
+<img width="957" height="219" alt="image" src="https://github.com/user-attachments/assets/5462d82e-7c2d-4c0b-b23a-c31ee2b10f4a" />
+
+
+
+
+
+
+
+
 
 
 
