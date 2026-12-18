@@ -481,22 +481,119 @@ Commandline: `cat ids_alerts.log | grep -n "10.0.0.20" | cut -d' ' -f6,7,8,9,10,
 
 <img width="957" height="219" alt="image" src="https://github.com/user-attachments/assets/5462d82e-7c2d-4c0b-b23a-c31ee2b10f4a" />
 
+**Data Exfiltration Attempt**
 
+Now that, we have identified the C2 communication and examined other alerts as well against suspicious Is, let's now investigate, if there are any indicators of data being exfiltrated out of our network. 
 
+We will apply filter on the compromised hosts such as `10.0.0.60`, and examine the traffic originating from those to an external destination IP, as shown below:
 
+Commandline: `cat firewall.log | grep "10.0.0.60" | cut -d' ' -f5,6,7  | uniq | sort`
 
+<img width="931" height="322" alt="image" src="https://github.com/user-attachments/assets/b2b25fd4-7916-462e-99a4-4670cae45674" />
 
+The output clearly shows, the compromised host REDACTED is sending extensive amound of traffic on external IP address. 
 
+We can also filter on IDS logs, to see the alerts being triggered on these activities from the internal IP.
 
+<img width="959" height="184" alt="image" src="https://github.com/user-attachments/assets/925358d5-8b19-494f-a986-46fe39ec0cb6" />
 
+We have found evidence of data exfiltration attempts. If we dig deep into the ids alerts and pivot correlate the alerts through other log files, we can find more suspicious activities as well.
 
+#### Method 2: Analyzing Logs via Splunk
 
+As a SOC Analyst, analyzing logs manually can become a tedious task if the log files are large. Therefore, a Splunk instance is also provided in the VM if you decide to use it for log Analysis. 
 
+To proceed, open the link `localhost:8000` in the browser, click on the `Search & Reporting` tab on the left bar, and start analyzing the logs. Logs are pre-ingested into the `index="network_logs"`, as shown below:
 
+<img width="959" height="412" alt="image" src="https://github.com/user-attachments/assets/6bbc6f26-244b-40bd-aa89-8d81860ebfb1" />
 
+<img width="959" height="368" alt="image" src="https://github.com/user-attachments/assets/12b84655-9365-4065-9999-831c608a73fd" />
 
+---
 
+### Answer the questions below
 
+1. Examine the firewall logs. What external IP performed the most reconnaissance?
+
+```
+203.0.113.45
+```
+
+Command: `cat firewall.log | grep "BLOCK" | cut -d' ' -f5 | cut -d: -f1 | sort | uniq -c | sort -nr`
+
+<img width="956" height="107" alt="image" src="https://github.com/user-attachments/assets/b15502c7-b31d-4ae2-ac98-5d795522b08e" />
+
+2. In the firewall log, Which internal host was targeted by scans?
+
+```
+10.0.0.20
+```
+
+Command: `cat firewall.log | grep "BLOCK" | cut -d' ' -f7 | cut -d: -f1 | sort | uniq -c | sort -nr`
+
+<img width="957" height="119" alt="image" src="https://github.com/user-attachments/assets/10556b25-95ac-4aba-98c6-0331ae6d1d46" />
+
+3. Which username was targeted in VPN logs?
+
+```
+svc_backup
+```
+
+Command: `cat vpn_auth.log`
+
+You can see multiple failed attempts
+
+<img width="703" height="209" alt="image" src="https://github.com/user-attachments/assets/97b7fe3c-552f-4bee-a7ac-3efea1ca1366" />
+
+4. What internal IP was assigned after successful VPN login?
+
+```
+10.8.0.23
+```
+
+You can see in the same output that later it was assigned an internal IP
+
+<img width="637" height="223" alt="image" src="https://github.com/user-attachments/assets/b384b292-cd38-4532-a6a8-ac19f9cb58ef" />
+
+5. Which port was used for lateral SMB attempts?
+
+```
+445
+```
+
+Command: `cat ids_alerts.log | grep "SMB"`
+
+<img width="959" height="185" alt="image" src="https://github.com/user-attachments/assets/ed6c9707-6602-467f-a139-c7b97a15ee66" />
+
+6. In the IDS logs, which host beaconed to the C2?
+
+```
+10.0.0.60
+```
+
+Command: `cat ids_alerts.log | grep C2`
+
+<img width="953" height="193" alt="image" src="https://github.com/user-attachments/assets/c336fada-d54d-4252-98f3-1a758eede056" />
+
+7. During the investigation, which IP was observed to be associated with C2?
+
+```
+198.51.100.77
+```
+
+In the same output as above.
+
+<img width="959" height="152" alt="image" src="https://github.com/user-attachments/assets/a3ff6aff-5e27-4067-b3c3-3cf68a129da6" />
+
+8. Which host showed the exfiltration attempts?
+
+```
+10.0.0.51
+```
+
+Command: `cat ids_alerts.log | grep "Exfiltration"`
+
+<img width="959" height="184" alt="image" src="https://github.com/user-attachments/assets/044e8c5d-0001-4cdb-966a-1f2a3cbe0b7a" />
 
 
 
