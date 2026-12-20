@@ -317,6 +317,45 @@ Command: `cat /var/log/websrv-02/rsyslog_cron.log | head`
 
 ## Storage, Retention, and Deletion
 
+### Log Storage
+
+Logs can be stored in various locations, such as the local system that generates them, a centralised repository, or cloud-based storage.
+
+The choice of storage location typically depends on multiple factors:
+- **Security Requirements**: Ensuring that logs are stored in compliance with organisational or regulatory security protocols.
+- **Accessibility Needs**: How quickly and by whom the logs need to be accessed can influence the choice of storage.
+- **Storage Capacity**: The volume of logs generated may require significant storage space, influencing the choice of storage solution.
+- **Cost Considerations**: The budget for log storage may dictate the choice between cloud-based or local solutions.
+- **Compliance Regulations**: Specific industry regulations governing log storage can affect the choice of storage.
+- **Retention Policies**: The required retention time and ease of retrieval can affect the decision-making process.
+- **Disaster Recovery Plans**: Ensuring the availability of logs even in system failure may require specific storage solutions.
+
+---
+
+### Log Retention
+
+It is vital to recognise that log storage is not infinite. Therefore, a reasonable balance between retaining logs for potential future needs and the storage cost is necessary. 
+
+Understanding the concepts of Hot, Warm, and Cold storage can aid in this decision-making:
+- **Hot Storage**: Logs from the past 3-6 months that are most accessible. Query speed should be near real-time, depending on the complexity of the query.
+- **Warm Storage**: Logs from six months to 2 years, acting as a data lake, easily accessible but not as immediate as Hot storage.
+- **Cold Storage**: Archived or compressed logs from 2-5 years. These logs are not easily accessible and are usually used for retroactive analysis or scoping purposes.
+
+Retroactive analysis (often called retrospective analysis) is the practice of examining already-collected historical data to answer new questions, redefine metrics, or investigate past events after the fact
+
+Managing the cost of storing logs is critical for organisations, and carefully selecting Hot, Warm, or Cold storage strategies can help keep these costs in check.
+
+### Log Deletion
+
+Log deletion must be performed carefully to avoid removing logs that could still be of value. The backup of log files, especially crucial ones, is necessary before deletion.
+
+It is essential to have a well-defined deletion policy to ensure compliance with data protection laws and regulations. 
+
+Log deletion helps to:
+- Maintain a manageable size of logs for analysis.
+- Comply with privacy regulations, such as GDPR, which require unnecessary data to be deleted.
+- Keep storage costs in balance.
+
 
 
 
