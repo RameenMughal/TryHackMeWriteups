@@ -345,6 +345,8 @@ Retroactive analysis (often called retrospective analysis) is the practice of ex
 
 Managing the cost of storing logs is critical for organisations, and carefully selecting Hot, Warm, or Cold storage strategies can help keep these costs in check.
 
+---
+
 ### Log Deletion
 
 Log deletion must be performed carefully to avoid removing logs that could still be of value. The backup of log files, especially crucial ones, is necessary before deletion.
@@ -355,6 +357,279 @@ Log deletion helps to:
 - Maintain a manageable size of logs for analysis.
 - Comply with privacy regulations, such as GDPR, which require unnecessary data to be deleted.
 - Keep storage costs in balance.
+
+---
+
+### Best Practices: Log Storage, Retention and Deletion
+
+- Determine the storage, retention, and deletion policy based on both business needs and legal requirements.
+- Regularly review and update the guidelines per changing conditions and regulations.
+- Automate the storage, retention, and deletion processes to ensure consistency and avoid human errors.
+- Encrypt sensitive logs to protect data.
+- Regular backups should be made, especially before deletion.
+
+---
+
+### Practical Activity: Log Management with logrotate
+
+This activity aims to introduce `logrotate`, a tool that automates log file rotation, compression, and management, ensuring that log files are handled systematically. It allows automatic rotation, compression, and removal of log files. 
+
+Log file rotation is the process of managing log files by periodically creating new log files and moving or renaming older ones.
+
+As an example, here's how we can set it up for `/var/log/websrv-02/rsyslog_sshd.log`:
+
+1. **Create a Configuration File**: `sudo gedit /etc/logrotate.d/98-websrv-02_sshd.conf`, `sudo nano /etc/logrotate.d/98-websrv-02_sshd.conf`, `sudo vi /etc/logrotate.d/98-websrv-02_sshd.conf`, or `sudo vim /etc/logrotate.d/98-websrv-02_sshd.conf`
+2. **Define Log Settings**:
+
+```
+/var/log/websrv-02/rsyslog_sshd.log {
+    daily
+    rotate 30
+    compress
+    lastaction
+        DATE=$(date +"%Y-%m-%d")
+        echo "$(date)" >> "/var/log/websrv-02/hashes_"$DATE"_rsyslog_sshd.txt"
+        for i in $(seq 1 30); do
+            FILE="/var/log/websrv-02/rsyslog_sshd.log.$i.gz"
+            if [ -f "$FILE" ]; then
+                HASH=$(/usr/bin/sha256sum "$FILE" | awk '{ print $1 }')
+                echo "rsyslog_sshd.log.$i.gz "$HASH"" >> "/var/log/websrv-02/hashes_"$DATE"_rsyslog_sshd.txt"
+            fi
+        done
+        systemctl restart rsyslog
+    endscript
+}
+```
+
+<img width="746" height="296" alt="image" src="https://github.com/user-attachments/assets/c8d3e07d-8b87-4b13-a84e-60c4f1c372cb" />
+
+3. **Save and Close the file**.
+4. **Manual Execution**: `sudo logrotate -f /etc/logrotate.d/98-websrv-02_sshd.conf`
+
+<img width="711" height="289" alt="image" src="https://github.com/user-attachments/assets/4171975d-3824-4e32-9987-003268227f68" />
+
+<img width="594" height="61" alt="image" src="https://github.com/user-attachments/assets/fc352a01-b27f-458c-aac4-40a77b1a9230" />
+
+---
+
+### Answer the questions below
+
+1. Based on the logrotate configuration `/etc/logrotate.d/99-websrv-02_cron.conf`, how many versions of old compressed log file copies will be kept?
+
+```
+24
+```
+
+<img width="749" height="258" alt="image" src="https://github.com/user-attachments/assets/abcef776-8d88-4993-aedd-9191fd727263" />
+
+2. Based on the logrotate configuration `/etc/logrotate.d/99-websrv-02_cron.conf`, what is the log rotation frequency?
+
+```
+hourly
+```
+
+<img width="748" height="263" alt="image" src="https://github.com/user-attachments/assets/0c2e700f-7160-44dc-8dc4-12a4c6ee39a3" />
+
+## Hands-on Exercise: Log anaysis process, tools, and techniques
+
+Logs are more than mere records of historical events; they can serve as a guiding compass. They are invaluable resources that, when skillfully leveraged, can enhance system diagnostics, cyber security, and regulatory compliance efforts. Their role in keeping a record of historical activity for a system or application is crucial.
+
+---
+
+### Log Analysis Process
+
+Log analysis involves Parsing, Normalisation, Sorting, Classification, Enrichment, Correlation, Visualisation, and Reporting. It can be done through various tools and techniques, ranging from complex systems like Splunk and ELK to ad-hoc methods ranging from default command-line tools to open-source tools.
+
+**1. Data Sources**
+
+Data Sources are the systems or applications configured to log system events or user activities. These are the origin of logs.
+
+**2. Parsing** 
+
+Parsing is breaking down the log data into more manageable and understandable components. Since logs come in various formats depending on the source, it's essential to parse these logs to extract valuable information.
+
+**3. Normalisation**
+
+Normalisation is standardising parsed data. It involves bringing the various log data into a standard format, making comparing and analysing data from different sources easier. It is imperative in environments with multiple systems and applications, where each might generate logs in another format.
+
+**4. Sorting** 
+
+Sorting is a vital aspect of log analysis, as it allows for efficient data retrieval and identification of patterns. Logs can be sorted by time, source, event type, severity, and any other parameter present in the data. Proper sorting is critical in identifying trends and anomalies that signal operational issues or security incidents.
+
+**5. Classification**
+
+Classification involves assigning categories to the logs based on their characteristics. By classifying log files, you can quickly filter and focus on those logs that matter most to your analysis.
+
+For instance, classification can be based on the severity level, event type, or source. Automated classification using machine learning can significantly enhance this process, helping to identify potential issues or threats that could be overlooked.
+
+**6. Enrichment**
+
+Log enrichment adds context to logs to make them more meaningful and easier to analyse. It could involve adding information like geographical data, user details, threat intelligence, or even data from other sources that can provide a complete picture of the event.
+
+Enrichment makes logs more valuable, enabling analysts to make better decisions and more accurately respond to incidents. Like classification, log enrichment can be automated using machine learning, reducing the time and effort required for log analysis.
+
+**7. Correlation**
+
+Correlation involves linking related records and identifying connections between log entries. This process helps detect patterns and trends, making understanding complex relationships between various log events easier. Correlation is critical in determining security threats or system performance issues that might remain unnoticed.
+
+**8. Visualisation**
+
+Visualisation represents log data in graphical formats like charts, graphs, or heat maps. Visually presenting data makes recognising patterns, trends, and anomalies easier. Visualisation tools provide an intuitive way to interpret large volumes of log data, making complex information more accessible and understandable.
+
+**9. Reporting**
+
+Reporting summarises log data into structured formats to provide insights, support decision-making, or meet compliance requirements. Effective reporting includes creating clear and concise log data summaries catering to stakeholders' needs, such as management, security teams, or auditors. Regular reports can be vital in monitoring system health, security posture, and operational efficiency.
+
+---
+
+### Log Analysis Tools
+
+Security Information and Event Management (SIEM) tools such as Splunk or Elastic Search can be used for complex log analysis tasks.
+
+However, in scenarios where immediate data analysis is needed, such as during incident response, Linux-based systems can employ default tools like `cat`, `grep`, `sed`, `sort`, `uniq`, and `awk`, along with `sha256sum` for hashing log files. Windows-based systems can utilise [EZ-Tools](https://ericzimmerman.github.io/#!index.md) and the default cmdlet `Get-FileHash` for similar purposes. These tools enable rapid parsing and analysis, which suits these situations.
+
+When collecting a log file, you should calculate its hash (digital fingerprint) immediately to prove that the file has not been changed or modified.
+
+This helps ensure that the log file can be trusted and accepted as evidence in court.
+
+Therefore, it is imperative not only to log events but also to ensure their integrity, that they are analysed, and any lessons obtained from the logs be learned, as the safety and efficiency of an organisation can depend on them.
+
+---
+
+### Log Analysis Techniques
+
+Log analysis techniques are methods or practices used to interpret and derive insights from log data. These techniques can range from simple to complex and are vital for identifying patterns, anomalies, and critical insights. 
+
+Here are some common techniques:
+
+**Pattern Recognition**: This involves identifying recurring sequences or trends in log data. It can detect regular system behaviour or identify unusual activities that may indicate a security threat.
+
+**Anomaly Detection**: Anomaly detection focuses on identifying data points that deviate from the expected pattern. It is crucial to spot potential issues or malicious activities early on.
+
+**Correlation Analysis**: Correlating different log entries helps understand the relationship between various events. It can reveal causation and dependencies between system components and is vital in root cause analysis.
+
+**Timeline Analysis**: Analysing logs over time helps understand trends, seasonalities, and periodic behaviours. It can be essential for performance monitoring and forecasting system loads.
+
+**Machine Learning and AI**: Leveraging machine learning models can automate and enhance various log analysis techniques, such as classification and enrichment. AI can provide predictive insights and help in automating responses to specific events.
+
+**Visualisation**: Representing log data through graphs and charts allows for intuitive understanding and quick insights. Visualisation can make complex data more accessible and assist in identifying key patterns and relationships.
+
+**Statistical Analysis**: Using statistical methods to analyse log data can provide quantitative insights and help make data-driven decisions. Regression analysis and hypothesis testing can infer relationships and validate assumptions.
+
+Regression Analysis is a statistical technique used to understand the relationship between two or more variables and predict the value of one variable based on another.
+
+Hypothesis Testing is a statistical method used to determine whether there is enough evidence in a sample to support or reject a claim about a population.
+
+These techniques can be applied individually or in combination, depending on the specific requirements and complexity of the log analysis task. Understanding and using these techniques can significantly enhance the effectiveness of log analysis, leading to more informed decisions and robust security measures.
+
+---
+
+### Working with Logs: Practical Application
+
+Working with logs is a complex task requiring both comprehension and manipulation of data. This tutorial covers two scenarios. The first is handling unparsed raw log files accessed directly via an open-source [Log Viewer](https://github.com/sevdokimov/log-viewer) tool. This method allows immediate analysis without preprocessing, which is ideal for quick inspections or preserving the original format.
+
+The second scenario focuses on creating a parsed and consolidated log file using Unix tools like `cat`, `grep`, `sed`, `sort`, `uniq`, and `awk`. It involves merging, filtering, and formatting logs to create a standardised file. Accessible through the [Log Viewer](https://github.com/sevdokimov/log-viewer) tool, this consolidated file offers a clear and efficient view of the data, aiding in identifying patterns and issues.
+
+#### Unparsed Raw Log Files
+
+When dealing with raw log files, you can access them directly through the Log Viewer tool by specifying the paths in the URL. Here's an example URL that includes multiple log files:
+
+```
+http://10.48.180.2:8111/log?log=%2Fvar%2Flog%2Fgitlab%2Fnginx%2Faccess.log&log=%2Fvar%2Flog%2Fwebsrv-02%2Frsyslog_cron.log&log=%2Fvar%2Flog%2Fwebsrv-02%2Frsyslog_sshd.log&log=%2Fvar%2Flog%2Fgitlab%2Fgitlab-rails%2Fapi_json.log
+```
+
+Paste this URL into your browser to view the unparsed raw log files using the [Log Viewer](https://github.com/sevdokimov/log-viewer) tool.
+
+<img width="907" height="394" alt="image" src="https://github.com/user-attachments/assets/c355ad5e-0114-4812-a7d4-9b4c42138171" />
+
+#### Parsed and Consolidated Log File
+
+To create a parsed and consolidated log file, you can use a combination of Unix tools like `cat`, `grep`, `sed`, `sort`, `uniq`, and `awk`. 
+
+Here's a step-by-step guide:
+
+1. Use `awk` and `sed` to normalize the log entries to the desired format. For this example, we will sort by date and time:
+
+```
+# Process nginx access log
+awk -F'[][]' '{print "[" $2 "]", "--- /var/log/gitlab/nginx/access.log ---", "\"" $0 "\""}' /var/log/gitlab/nginx/access.log  | sed "s/ +0000//g" > /tmp/parsed_consolidated.log
+
+# Process rsyslog_cron.log
+awk '{ original_line = $0; gsub(/ /, "/", $1); printf "[%s/%s/2023:%s] --- /var/log/websrv-02/rsyslog_cron.log --- \"%s\"\n", $2, $1, $3, original_line }' /var/log/websrv-02/rsyslog_cron.log >> /tmp/parsed_consolidated.log
+
+# Process rsyslog_sshd.log
+awk '{ original_line = $0; gsub(/ /, "/", $1); printf "[%s/%s/2023:%s] --- /var/log/websrv-02/rsyslog_sshd.log --- \"%s\"\n", $2, $1, $3, original_line }' /var/log/websrv-02/rsyslog_sshd.log >> /tmp/parsed_consolidated.log
+
+# Process gitlab-rails/api_json.log
+awk -F'"' '{timestamp = $4; converted = strftime("[%d/%b/%Y:%H:%M:%S]", mktime(substr(timestamp, 1, 4) " " substr(timestamp, 6, 2) " " substr(timestamp, 9, 2) " " substr(timestamp, 12, 2) " " substr(timestamp, 15, 2) " " substr(timestamp, 18, 2) " 0 0")); print converted, "--- /var/log/gitlab/gitlab-rails/api_json.log ---", "\""$0"\""}' /var/log/gitlab/gitlab-rails/api_json.log >> /tmp/parsed_consolidated.log
+```
+
+<img width="902" height="184" alt="image" src="https://github.com/user-attachments/assets/8e690b59-e0b3-47a2-8902-cbc9f85967bd" />
+
+2. **Optional**: Use `grep` to filter specific entries:
+
+```
+grep "34.253.159.159" /tmp/parsed_consolidated.log > /tmp/filtered_consolidated.log
+```
+
+<img width="889" height="31" alt="image" src="https://github.com/user-attachments/assets/ee18e794-1dd4-4496-8617-53e53dc7c645" />
+
+3. Use `sort` to sort all the log entries by date and time:
+
+```
+sort /tmp/parsed_consolidated.log > /tmp/sort_parsed_consolidated.log
+```
+
+<img width="789" height="35" alt="image" src="https://github.com/user-attachments/assets/eb267083-3aaa-480c-a1b7-d2322dde86df" />
+
+4. Use `uniq` to remove duplicate entries:
+
+```
+uniq /tmp/sort_parsed_consolidated.log > /tmp/uniq_sort_parsed_consolidated.log
+```
+
+<img width="852" height="29" alt="image" src="https://github.com/user-attachments/assets/641f24b2-4a28-4ad2-acb3-d45bd4fe63a0" />
+
+You can now access the parsed and consolidated log file through the Log Viewer tool using the following URL:
+
+```
+http://10.48.180.2:8111/log?path=%2Ftmp%2Funiq_sort_parsed_consolidated.log
+```
+
+<img width="903" height="387" alt="image" src="https://github.com/user-attachments/assets/83093f15-e716-43b6-bac4-80e3a0fe9eac" />
+
+---
+
+### Answer the questions below
+
+1. Upon accessing the log viewer URL for unparsed raw log files, what error does `/var/log/websrv-02/rsyslog_cron.log` show when selecting the different filters?
+
+```
+No date field
+```
+
+Apply the `Text filter` under the `Add filter` button and then you see this error
+
+<img width="902" height="200" alt="image" src="https://github.com/user-attachments/assets/a56a076c-6549-407b-b2a1-30ee6d7d412d" />
+
+2. What is the process of standardising parsed data into a more easily readable and query-able format?
+
+```
+Normalisation
+```
+
+3. What is the process of consolidating normalised logs to enhance the analysis of activities related to a specific IP address?
+
+```
+Enrichment
+```
+
+
+
+
+
+
+
 
 
 
