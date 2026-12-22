@@ -35,3 +35,21 @@ In the above example, this log entry signifies an event detected by a firewall r
 
 The remaining fields give us specific information related to the logged event. Specifically, that unusual network activity was detected from IP `10.10.0.15` to IP `203.0.113.25`. Based on the Source Zone field, the traffic appears destined for the Internet (External), and the Application was categorized as web-browsing.
 
+## Investigation Theory
+
+### Timeline
+
+When conducting log analysis, creating a timeline is a fundamental aspect of understanding the sequence of events within systems, devices, and applications. At a high level, a timeline is a chronological representation of the logged events, ordered based on their occurrence. The ability to visualize a timeline is a powerful tool for contextualizing and comprehending the events that occurred over a specific period.
+
+Within incident response scenarios, timelines play a crucial role in reconstructing security incidents. With an effective timeline, security analysts can trace the sequence of events leading up to an incident, allowing them to identify the initial point of compromise and understand the attacker's tactics, techniques and procedures (TTPs).
+
+---
+
+### Timestamp
+
+In most cases, logs will typically include timestamps that record when an event occurred. It's crucial to consider each log's time zone and format. Converting timestamps to a consistent time zone is necessary for accurate log analysis and correlation across different log sources.
+
+Many log monitoring solutions solve this issue through timezone detection and automatic configuration. [Splunk](https://help.splunk.com/en), for example, automatically detects and processes time zones when data is indexed and searched. Regardless of how time is specified in individual log events, timestamps are converted to UNIX time and stored in the `_time` field when indexed.
+
+This consistent timestamp can then be converted to a local timezone during visualization, which makes reporting and analysis more efficient. This strategy ensures that analysts can conduct accurate investigations and gain valuable insights from their log data without manual intervention.
+
