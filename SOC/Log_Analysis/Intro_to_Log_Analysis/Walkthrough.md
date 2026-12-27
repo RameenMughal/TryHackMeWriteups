@@ -150,8 +150,14 @@ A crucial aspect of log analysis is understanding where to locate log files gene
   - Access Logs: `/var/log/nginx/access.log`
   - Error Logs: `/var/log/nginx/error.log`
 - **Apache**:
-  - Access Logs: /var/log/apache2/access.log
-  - Error Logs: /var/log/apache2/error.log
+  - Access Logs: `/var/log/apache2/access.log`
+  - Error Logs: `/var/log/apache2/error.log`
+
+**Databases**:
+- **MySQL**:
+  - Error Logs: `/var/log/mysql/error.log`
+- **PostgreSQL**:
+  - Error and Activity Logs: `/var/log/postgresql/postgresql-{version}-main.log`
 
 
 
