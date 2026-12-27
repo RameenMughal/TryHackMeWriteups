@@ -68,5 +68,95 @@ This consistent timestamp can then be converted to a local timezone during visua
 
 A super timeline, also known as a consolidated timeline, is a powerful concept in log analysis and digital forensics. Super timelines provide a comprehensive view of events across different systems, devices, and applications, allowing analysts to understand the sequence of events holistically. This is particularly useful for investigating security incidents involving multiple components or systems.
 
+**Timeline**: Records events chronologically, usually from a specific data source.
+
+**Super Timeline**: Combines events from multiple data sources into one chronological view.
+
+Super timelines often include data from previously discussed log sources, such as system logs, application logs, network traffic logs, firewall logs, and more. By combining these disparate sources into a single timeline, analysts can identify correlations and patterns that need to be apparent when analyzing logs individually.
+
+Creating a consolidated timeline with all this information manually would take time and effort. Not only would you have to record timestamps for every file on the system, but you would also need to understand the data storage methods of every application. Fortunately, [Plaso (Python Log2Timeline)](https://github.com/log2timeline/plaso) is an open-source tool created by Kristinn Gudjonsson and many contributors that automates the creation of timelines from various log sources. 
+
+To learn more about Plaso and its capabilities, visit [the official documentation page](https://plaso.readthedocs.io/en/latest/) here.
+
+---
+
+### Data Visualization
+
+Data visualization tools, such as Kibana (of the Elastic Stack) and Splunk, help to convert raw log data into interactive and insightful visual representations through a user interface. Tools like these enable security analysts to understand the indexed data by visualizing patterns and anomalies, often in a graphical view. 
+
+To create effective log visualizations, it's essential first to understand the data (and sources) being collected and define clear objectives for visualization.
+
+---
+
+### Log Monitoring and Alerting
+
+In addition to visualization, implementing effective log monitoring and alerting allows security teams to proactively identify threats and immediately respond when an alert is generated.
+
+Many SIEM solutions (like Splunk and the Elastic Stack) allow the creation of custom alerts based on metrics obtained in log events. Events worth creating alerts for may include multiple failed login attempts, privilege escalation, access to sensitive files, or other indicators of potential security breaches. Alerts ensure that security teams are promptly notified of suspicious activities that require immediate attention.
+
+Roles and responsibilities should be defined for escalation and notification procedures during various stages of the incident response process. Escalation procedures ensure that incidents are addressed promptly and that the right personnel are informed at each severity level.
+
+---
+
+### External Research and Threat Intel
+
+Identifying what may be of interest to us in log analysis is essential. It is challenging to analyze a log if we're not entirely sure what we are looking for.
+
+First, let's understand what threat intelligence is. In summary, threat intelligence are pieces of information that can be attributed to a malicious actor. 
+
+Examples of threat intelligence include:
+- IP Addresses
+- File Hashes
+- Domains
+
+When analyzing a log file, we can search for the presence of threat intelligence. 
+
+For example, take this Apache2 web server entry below. We can see that an IP address has tried to access our site's admin panel.
+
+```
+cmnatic@thm cat access.log
+54.36.149.64 - - [25/Aug/2023:00:05:36 +0000] "GET /admin HTTP/1.1" 200 8260 "-" "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)"
+191.96.106.80 - - [25/Aug/2023:00:33:11 +0000] "GET /TryHackMe/rooms/docker-rodeo/dockerregistry/catalog1.png HTTP/1.1" 200 19594 "https://tryhackme.com/" "Mozi>
+54.36.148.244 - - [25/Aug/2023:00:34:46 +0000] "GET /TryHackMe/?C=D;O=D HTTP/1.1" 200 5879 "-" "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot>
+66.249.66.68 - - [25/Aug/2023:00:35:53 +0000] "GET /TryHackMe%20Designs/ HTTP/1.1" 200 5973 "-" "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) 200 19594 "https://tryhackme.com/" "Mozi>
+```
+
+Using a threat intelligence feed like [ThreatFox](https://threatfox.abuse.ch/), we can search our log files for known malicious actors' presence.
+
+---
+
+### Answer the questions below
+
+1. What's the term for a consolidated chronological view of logged events from diverse sources, often used in log analysis and digital forensics?
+
+```
+Super Timeline
+```
+
+2. Which threat intelligence indicator would `5b31f93c09ad1d065c0491b764d04933` and `763f8bdbc98d105a8e82f36157e98bbe` be classified as?
+
+```
+File Hashes
+```
+
+## Detection Engineering
+
+### Common Log File Locations
+
+A crucial aspect of log analysis is understanding where to locate log files generated by various applications and systems. While log file paths can vary due to system configurations, software versions, and custom settings, knowing common log file locations is essential for efficient investigation and threat detection.
+
+**Web Servers**:
+- **Nginx**:
+  - Access Logs: `/var/log/nginx/access.log`
+  - Error Logs: `/var/log/nginx/error.log`
+- **Apache**:
+  - Access Logs: /var/log/apache2/access.log
+  - Error Logs: /var/log/apache2/error.log
+
+
+
+
+
+
 
 
