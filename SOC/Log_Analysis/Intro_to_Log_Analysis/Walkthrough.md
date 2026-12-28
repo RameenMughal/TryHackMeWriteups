@@ -159,6 +159,106 @@ A crucial aspect of log analysis is understanding where to locate log files gene
 - **PostgreSQL**:
   - Error and Activity Logs: `/var/log/postgresql/postgresql-{version}-main.log`
 
+**Web Applications**:
+- **PHP**:
+  - Error Logs: `/var/log/php/error.log`
+
+**Operating Systems**:
+- **Linux**:
+  - General System Logs: `/var/log/syslog`
+  - Authentication Logs: `/var/log/auth.log`
+
+**Firewalls and IDS/IPS**:
+- **iptables**:
+  - Firewall Logs: /var/log/iptables.log
+- **Snort**:
+  - Snort Logs: /var/log/snort/
+
+While these are common log file paths, it's important to note that actual paths may differ based on system configurations, software versions, and custom settings. It's recommended to consult the official documentation or configuration files to verify the correct log file paths to ensure accurate analysis and investigation.
+
+---
+
+### Common Patterns
+
+In a security context, recognizing common patterns and trends in log data is crucial for identifying potential security threats. These "patterns" refer to the identifiable artifacts left behind in logs by threat actors or cyber security incidents. Fortunately, there are some common patterns that, if learned, will improve your detection abilities and allow you to respond efficiently to incidents.
+
+**Abnormal User Behavior**
+
+One of the primary patterns that can be identified is related to unusual or anomalous user behavior. This refers to any actions or activities conducted by users that deviate from their typical or expected behavior.
+
+To effectively detect anomalous user behavior, organizations can employ log analysis solutions that incorporate detection engines and machine learning algorithms to establish normal behavior patterns. Deviations from these patterns or baselines can then be alerted as potential security incidents. Some examples of these solutions include [Splunk User and Entity Behavior Analytics (UBA)](https://www.splunk.com/en_us/products/user-and-entity-behavior-analytics.html), [IBM QRadar UBA](https://www.ibm.com/docs/en/qradar-common?topic=app-qradar-user-behavior-analytics), and [Azure AD Identity Protection](https://learn.microsoft.com/en-us/entra/id-protection/overview-identity-protection).
+
+The specific indicators can vary greatly depending on the source, but some examples of this that can be found in log files include:
+
+- **Multiple failed login attempts**: Unusually high numbers of failed logins within a short time may indicate a brute-force attack.
+- **Unusual login times**: Login events outside the user's typical access hours or patterns might signal unauthorized access or compromised accounts.
+- **Geographic anomalies**: Login events from IP addresses in countries the user does not usually access can indicate potential account compromise or suspicious activity.
+  - In addition, simultaneous logins from different geographic locations (or indications of impossible travel) may suggest account sharing or unauthorized access.
+- **Frequent password changes**: Log events indicating that a user's password has been changed frequently in a short period may suggest an attempt to hide unauthorized access or take over an account.
+- **Unusual user-agent strings**: In the context of HTTP traffic logs, requests from users with uncommon `user-agent` strings that deviate from their typical browser may indicate automated attacks or malicious activities.
+  - For example, by default, the Nmap scanner will log a user agent containing "Nmap Scripting Engine." The Hydra brute-forcing tool, by default, will include "(Hydra)" in its `user-agent`. These indicators can be useful in log files to detect potential malicious activity.
+
+---
+
+### Common Attack Signatures
+
+Identifying common attack signatures in log data is an effective way to detect and quickly respond to threats. Attack signatures contain specific patterns or characteristics left behind by threat actors. They can include malware infections, web-based attacks (SQL injection, cross-site scripting, directory traversal), and more. 
+
+As this is entirely dependent on the attack surface, some high-level examples include:
+
+**SQL Injection**
+
+SQL injection attempts to exploit vulnerabilities in web applications that interact with databases. Look for unusual or malformed SQL queries in the application or database logs to identify common SQL injection attack patterns.
+
+Suspicious SQL queries might contain unexpected characters, such as single quotes (`'`), comments (`--`, `#`), union statements (`UNION`), or time-based attacks (`WAITFOR` `DELAY`, `SLEEP()`).
+
+In the below example, an SQL injection attempt can be identified by the `' UNION SELECT` section of the `q=` query parameter. The attacker appears to have escaped the SQL query with the single quote and injected a union select statement to retrieve information from the `users` table in the database. Often, this payload may be URL-encoded, requiring an additional processing step to identify it efficiently.
+
+```
+10.10.61.21 - - [2023-08-02 15:27:42] "GET /products.php?q=books' UNION SELECT null, null, username, password, null FROM users-- HTTP/1.1" 200 3122
+```
+
+**Cross-Site Scripting (XSS)**
+
+Exploiting cross-site scripting (XSS) vulnerabilities allow attackers to inject malicious scripts into web pages. To identify common XSS attack patterns, it is often helpful to look for log entries with unexpected or unusual input that includes script tags (`<script>`) and event handlers (`onmouseover`, `onclick`, `onerror`).
+
+In the example below, a cross-site scripting attempt can be identified by the `<script>alert(1);</script>` payload inserted into the search parameter, which is a common testing method for XSS vulnerabilities.
+
+```
+10.10.19.31 - - [2023-08-04 16:12:11] "GET /products.php?search=<script>alert(1);</script> HTTP/1.1" 200 5153
+```
+
+### Path Traversal
+
+Exploiting path traversal vulnerabilities allows attackers to access files and directories outside a web application's intended directory structure, leading to unauthorized access to sensitive files or code. To identify common traversal attack patterns, look for traversal sequence characters (`../` and `../../`) and indications of access to sensitive files (`/etc/passwd`, `/etc/shadow`). 
+
+A useful directory traversal payload list to reference can be found [PayloadsAllTheThings - Directory Traversal](https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Directory%20Traversal/README.md).
+
+It is important to note, like with the above examples, that directory traversals are often URL encoded (or double URL encoded) to avoid detection by firewalls or monitoring tools. Because of this, `%2E` and `%2F` are useful URL-encoded characters to know as they refer to the `.` and `/` respectively.
+
+In the below example, a directory traversal attempt can be identified by the repeated sequence of `../` characters, indicating that the attacker is attempting to "back out" of the web directory and access the sensitive `/etc/passwd` file on the server.
+
+```
+10.10.113.45 - - [2023-08-05 18:17:25] "GET /../../../../../etc/passwd HTTP/1.1" 200 505
+```
+
+---
+
+### Answer the questions below
+
+1. What is the default file path to view logs regarding HTTP requests on an Nginx server?
+
+```
+/var/log/nginx/access.log
+```
+
+2. A log entry containing `%2E%2E%2F%2E%2E%2Fproc%2Fself%2Fenviron` was identified. What kind of attack might this infer?
+
+```
+Path Traversal
+```
+        
+
 
 
 
