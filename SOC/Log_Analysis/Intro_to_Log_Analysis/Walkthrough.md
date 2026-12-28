@@ -257,7 +257,34 @@ In the below example, a directory traversal attempt can be identified by the rep
 ```
 Path Traversal
 ```
-        
+
+## Automated vs Manual Analysis
+
+### Automated Analysis
+
+Automated analysis involves the use of tools. For example, these often include commercial tools such as XPLG or SolarWinds Loggly. Automated analysis tools allow for processing and data analysis of logs. These tools often utilize Artificial Intelligence / Machine Learning to analyze patterns and trends.
+
+---
+
+### Manual Analysis
+
+Manual analysis is the process of examining data and artifacts without using automation tools. For example, an analyst scrolling through a web server log would be considered manual analysis. Manual analysis is essential for an analyst because automation tools cannot be relied upon.
+
+---
+
+### Answer the questions below
+
+1. A log file is processed by a tool which returns an output. What form of analysis is this?
+
+```
+Automated
+```
+
+2. An analyst opens a log file and searches for events. What form of analysis is this?
+
+```
+Manual
+```
 
 
 
