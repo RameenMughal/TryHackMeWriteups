@@ -286,6 +286,62 @@ Automated
 Manual
 ```
 
+## Log Analysis Tools: Command Line
+
+When analyzing collected logs, sometimes the most readily available tool we have is the command line itself. Analyzing logs through the command line provides a quick and powerful way to gain insights into system activities, troubleshoot issues, and detect security incidents, even if we don't have an SIEM system configured.
+
+---
+
+### cat
+
+The `cat` command (short for "concatenate") is a simple utility that reads one or more files and displays its content in the terminal. When used for log files, it prints the entire log content to the screen.
+
+For example, to view the contents of a log file named `apache.log`, you can use the command: `cat apache.log`
+
+<img width="957" height="323" alt="image" src="https://github.com/user-attachments/assets/56f1a1b7-cb87-4046-a2ab-ab59f5fb4009" />
+
+Due to its large output, it is typically not the best approach for dealing with long log files.
+
+---
+
+### less
+
+The `less` command is an improvement over cat when dealing with larger files. It allows you to view the file's data page by page, providing a more convenient way to read through lengthy logs. When using less to open a file, it displays the first page by default, and you can scroll down using the arrow keys or with *Page Up* and *Page Down*.
+
+For example, to view the same log file using `less`, use the command: `less apache.log`
+
+<img width="953" height="284" alt="image" src="https://github.com/user-attachments/assets/71940941-99d3-43a5-877d-d8097b9580ef" />
+
+You can exit the command's output via the `q` key.
+
+---
+
+### tail
+
+The `tail` command is specifically designed for viewing the end of files and is very useful for seeing a summary of recently generated events in the case of log files. The most common use of `tail` is coupled with the `-f` option, which allows you to "follow" the log file in real-time, as it continuously updates the terminal with new log entries as they are generated and written. This is extremely useful when monitoring logs for live events or real-time system behavior.
+
+By default, `tail` will only display the last ten lines of the file. However, we can change this with the `-n` option and specify the number of lines we want to view.
+
+For example, if we only wanted to print the last five lines of the `apache.log` file and "follow" the logs in real-time, we can use the command: `tail -f -n 5 apache.log`
+
+<img width="953" height="140" alt="image" src="https://github.com/user-attachments/assets/2ab7ac9f-4c2b-407f-85fb-a5f961b6474d" />
+
+Being able to sort, filter, and manipulate log files from the command line is a crucial aspect of performing effective log analysis. Analysts often need to extract specific information, filter out relevant data, aggregate results, and transform logs to uncover insights and identify anomalies.
+
+**Note**: The opposite of the `tail` command is `head`, which allows you to view the first ten lines of a file by default and takes in the same arguments. Feel free to experiment with this as well!
+
+---
+
+### wc
+
+The `wc` (word count) command is a simple but powerful utility that can be quite useful for quick analysis and statistics gathering. The output of `wc` provides information about the number of lines, words, and characters in a log file. This can help security analysts understand the size and volume of log data they are dealing with before diving into a more detailed analysis.
+
+<img width="323" height="38" alt="image" src="https://github.com/user-attachments/assets/82fbe6e3-05cd-49e4-9c31-644896167355" />
+
+After running `wc` on `apache.log`, we can determine that the file contains 70 lines, 1562 individual words (separated by whitespace), and 14305 individual characters.
+
+
+
 
 
 
