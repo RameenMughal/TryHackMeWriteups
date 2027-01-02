@@ -1,4 +1,4 @@
-# Intro to Log Analysis
+<img width="336" height="242" alt="image" src="https://github.com/user-attachments/assets/f96ed035-6211-46c1-ab28-763e9cac0fb7" /># Intro to Log Analysis
 
 Room: [Intro to Log Analysis](https://tryhackme.com/room/introtologanalysis)
 
@@ -347,6 +347,96 @@ After running `wc` on `apache.log`, we can determine that the file contains 70 l
 The `cut` command extracts specific columns (fields) from files based on specified delimiters. This is a handy command for working with log files that have structured or tab-separated data.
 
 If we want to extract all of the IP addresses in the file, we can use the `cut` command to specify a delimiter of a `space` character and only select the first field returned. Command: `cut -d ' ' -f 1 apache.log`
+
+<img width="335" height="239" alt="image" src="https://github.com/user-attachments/assets/67fd9e40-b204-440a-9c57-8afc60420f2d" />
+
+The above command will return a list of every IP address in the log file. Expanding on this, we can change the field number to `-f 7` to extract the URLs and `-f 9` to extract the HTTP status codes.
+
+---
+
+### sort
+
+The sort command arranges the data in files in ascending or descending order based on specific criteria. This can be crucial for identifying patterns, trends, or outliers in our log data. It is also common to combine the output of another command (`cut`, for example) and use it as the input of the `sort` command using the pipe `|` redirection character.
+
+For example, to sort the list of returned IP addresses from the above `cut` command, we can run: `cut -d ' ' -f 1 apache.log | sort -n`
+
+<img width="328" height="256" alt="image" src="https://github.com/user-attachments/assets/63d99a0e-a475-4555-af74-a4ff8e8dd027" />
+
+In the above command, we piped the output from `cut` into the `sort` command and added the `-n` option to sort numerically. This changed the output to list the IP addresses in ascending order.
+
+If we want to reverse the order, we can add the `-r` option: `cut -d ' ' -f 1 apache.log | sort -n -r`
+
+<img width="327" height="257" alt="image" src="https://github.com/user-attachments/assets/20125c76-9df0-4a3f-9cfb-29563c56f5f7" />
+
+---
+
+### uniq
+
+The `uniq` command identifies and removes adjacent duplicate lines from sorted input. In the context of log analysis, this can be a useful tool for simplifying data lists (like collected IP addresses), especially when log entries may contain repeated or redundant information. The `uniq` command is often combined with the `sort` command to sort the data before removing the duplicate entries.
+
+For example, the output of the `sort` command we ran above contains a few duplicate IP addresses, which is easier to spot when the data is sorted numerically. To remove these repeatedly extracted IPs from the list, we can run: `cut -d ' ' -f 1 apache.log | sort -n -r | uniq`
+
+<img width="336" height="242" alt="image" src="https://github.com/user-attachments/assets/178fa46d-9464-44bb-87a4-586e0e1d763a" />
+
+We can also append the `-c` option to output unique lines and prepend the count of occurrences for each line. This can be very useful for quickly determining IP addresses with unusually high traffic. Command: `cut -d ' ' -f 1 apache.log | sort -n -r | uniq -c`
+
+<img width="350" height="241" alt="image" src="https://github.com/user-attachments/assets/6379a4ce-41f9-494b-95c3-8e1adfad140e" />
+
+---
+
+### sed
+
+Both `sed` and `awk` are powerful text-processing tools commonly used for log analysis. They are sometimes used interchangeably, but both commands have their use cases and can allow security analysts to manipulate, extract, and transform log data efficiently.
+
+Using the substitute syntax, `sed` can replace specific patterns or strings into log entries. For example, to replace all occurrences of "31/Jul/2023" with "July 31, 2023" in the apache.log file, we can use: `sed 's/31\/Jul\/2023/July 31, 2023/g' apache.log`
+
+<img width="959" height="209" alt="image" src="https://github.com/user-attachments/assets/2108e241-1786-4c14-bef4-ba6a5f7579de" />
+
+Note that the backslash character `\` is required to "escape" the forward slash in our pattern and tell sed to treat the forward slash as a literal character. Also, note that the `sed` command does not change the `apache.log` file directly; instead, it only outputs the modified version of the file to the standard output in the command line. If you want to overwrite the file, you can add the `-i` option to edit the file in place or use a redirect operator `>` to save the output to the original or another file.
+
+**Caution**: If you use the -i option with sed, you risk overwriting the original file and losing valuable data. Ensure to keep a backup copy!
+
+---
+
+### awk
+
+For the `awk` command, a common use case, is conditional actions based on specific field values. For example, to print log entries where the HTTP response code is greater than or equal to 400 (which would indicate HTTP error statuses), we can use the following command: `awk '$9 >= 400' apache.log`
+
+<img width="959" height="218" alt="image" src="https://github.com/user-attachments/assets/c986ec53-1120-4648-abd3-e02a4d172fdb" />
+
+This only scratches the surface of the power of these commands, and it is highly encouraged to read more about their options and use cases here [The UNIX School - awk & sed](https://www.theunixschool.com/p/awk-sed.html).
+
+---
+
+### grep
+
+The `grep` command is a powerful text search tool widely used on UNIX systems and provides exceptional use cases in log analysis. It allows you to search for specific patterns or regular expressions within files or streams of text. Using `grep` can help analysts quickly identify relevant log entries that match specific criteria, particular resources or keywords, or patterns associated with security incidents.
+
+The most basic usage of `grep` is to search for specific strings within log files. For example, if we are suspicious about any log entries that hit the `/admin.php` webpage on the server, we can grep for "admin" to return any relevant results: `grep "admin" apache.log`
+
+<img width="959" height="54" alt="image" src="https://github.com/user-attachments/assets/a8f6618b-1aa1-4454-8551-5a8bd11aac23" />
+
+Like the uniq `-c` command, we can append the `-c` option to `grep` to count the entries matching the search criteria. For example, because only a single line was returned in the above command, appending `-c` will return "1". Command: `grep -c "admin" apache.log`
+
+<img width="327" height="45" alt="image" src="https://github.com/user-attachments/assets/20d15630-c50f-439a-891f-c6e7f5553338" />
+
+If we wanted to know which line number in the log file relates to the matched entries, we could add the `-n` option to help quickly locate specific occurrences: `grep -n "admin" apache.log`
+
+<img width="956" height="54" alt="image" src="https://github.com/user-attachments/assets/74082bb0-1768-425f-8cbc-4668eb9587a2" />
+
+Lastly, we can invert our command using the `-v` option only to select lines that do not contain the specified pattern or keyword(s). This can be useful for quickly filtering out unwanted or irrelevant lines from log files. For example, if we're not interested in any log entries that hit the /index.php page, we can run the following command to filter it out:
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
