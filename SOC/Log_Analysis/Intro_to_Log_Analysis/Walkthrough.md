@@ -1,4 +1,4 @@
-<img width="336" height="242" alt="image" src="https://github.com/user-attachments/assets/f96ed035-6211-46c1-ab28-763e9cac0fb7" /># Intro to Log Analysis
+# Intro to Log Analysis
 
 Room: [Intro to Log Analysis](https://tryhackme.com/room/introtologanalysis)
 
